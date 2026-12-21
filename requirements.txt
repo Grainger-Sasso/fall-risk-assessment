@@ -8,5 +8,6 @@ pint
 pygt3x
 scikit-digital-health==0.17.9
 mobgap>=1.0
-scikit-learn
+# 1.11 removes SVC(probability=True), which the two SVM families still use.
+scikit-learn>=1.5,<1.11
 wfdb

@@ -18,6 +18,8 @@ from test.gait_features.validation.extraction_validators import assert_io_fideli
 class TestFeatureIoFidelityLabWalks(SkdhIntegrationTestCase):
     """Extracted Lab Walks features survive export/import without value changes."""
 
+    fixture_datasets = ("lab_walks",)
+
     def test_hdf5_roundtrip_preserves_usable_samples(self):
         fixture = participant_fixtures("lab_walks", tier="primary")[0]
         record = extract_participant(fixture).record

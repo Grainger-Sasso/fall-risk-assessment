@@ -213,7 +213,8 @@ def fixed_model():
     return make_pipeline(
         SimpleImputer(strategy="median"),
         StandardScaler(),
-        LogisticRegression(C=1.0, class_weight="balanced", max_iter=5000),
+        # Default L2 strength (C=1); left implicit because 1.10 renames C to alpha.
+        LogisticRegression(class_weight="balanced", max_iter=5000),
     )
 
 

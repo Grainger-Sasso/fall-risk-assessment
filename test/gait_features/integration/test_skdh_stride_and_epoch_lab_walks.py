@@ -23,6 +23,8 @@ from test.gait_features.validation.reference_validators import (
 class TestSkdhStrideAndEpochLabWalks(SkdhIntegrationTestCase):
     """Treadmill Lab Walks records validate stride and epoch extraction."""
 
+    fixture_datasets = ("lab_walks",)
+
     def test_primary_lab_walks_records_produce_stride_and_epoch_features(self):
         for fixture in participant_fixtures("lab_walks", tier="primary"):
             with self.subTest(participant=fixture.participant_id, imu_id=fixture.imu_id):

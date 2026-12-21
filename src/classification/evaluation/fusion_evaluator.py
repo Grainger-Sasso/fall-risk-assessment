@@ -31,6 +31,7 @@ from src.classification.evaluation.evaluation_artifact import (
     ModelFamilyResult,
 )
 from src.classification.evaluation.evaluation_mode import LATE_FUSION_SAMPLE
+from src.classification.evaluation.fit_failures import warn_fit_failure
 from src.classification.evaluation.metrics import (
     aggregate_fold_metrics,
     compute_classification_metrics,
@@ -246,7 +247,8 @@ class FusionEvaluator:
                 groups=dataset.groups[train_mask] if enable_tuning else None,
             )
             scores = model.predict_proba(dataset.X[target_mask])
-        except Exception:
+        except Exception as exc:
+            warn_fit_failure(model_name, "base-classifier fit", exc)
             scores = np.full(int(target_mask.sum()), np.nan, dtype=float)
         _, pooled = pool_scores_by_participant(
             dataset.groups[target_mask], scores, participant_order=target_participants

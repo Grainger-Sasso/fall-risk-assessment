@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest
+# mobgap pulls in tpcp, whose pytest plugin imports numpydoc at collection time.
+numpydoc
