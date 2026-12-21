@@ -140,6 +140,7 @@ metrics, and a JSON + HTML report with cohort-percentile context per feature.
 | `src/feature_validation/` | Post-hoc physiological range validation of generated features |
 | `src/classification/` | Sample/participant datasets, model families, fusion, CV evaluation |
 | `src/fall_risk_assessment/` | **Product layer**: trainable, deployable model bundles + single-user inference and reports |
+| `src/benchmarks/` | Day-to-day reliability, reference agreement and faller-separability benchmarks |
 | `src/data_visualization/` | PySide6 analysis suite and report generators |
 | `test/` | Unit, integration, and real-data validation tests |
 
@@ -147,9 +148,11 @@ metrics, and a JSON + HTML report with cohort-percentile context per feature.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 python -m pytest test
 ```
+
+Use Python 3.12 or older: `pygt3x` does not install on 3.13.
 
 The skdh backend requires Python ≥3.9; the optional mobgap backend requires
 Python ≥3.10. Integration tests that need the real assessment database locate
@@ -165,5 +168,22 @@ python -m src.database_manager.relocate_index \
     --from E:/fafra_data/assessment_database --to C:/fafra_data/assessment_database \
     C:/fafra_data/assessment_database/sql_db_indexes      # add --dry-run to preview
 ```
+
+## Benchmarks
+
+```bash
+python -m src.benchmarks.run_benchmarks \
+    --free-living-db .../sql_db_indexes/ltmm_2026_11_16/index.db \
+    --lab-db .../sql_db_indexes/lab_walks_2026_11_16/index.db \
+    --reference-csv .../conversion_reports/upstate/feature_check.csv \
+    --output-dir benchmark_reports
+```
+
+Reports how repeatable each daily gait and activity value is within a person
+(ICC, minimal detectable change), how device gait speed agrees with a reference,
+and whether fallers are separable at all. Results and their reading are in
+[`docs/MONITORING_BENCHMARKS.md`](docs/MONITORING_BENCHMARKS.md): the measurements
+are repeatable enough to track change in an individual; the faller signal is not
+strong enough to build a predictor on.
 
 Outputs of this pipeline are research artifacts, not medical diagnoses.
