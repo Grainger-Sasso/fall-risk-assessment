@@ -26,6 +26,7 @@ from src.classification.evaluation.evaluation_mode import (
     EARLY_FUSION_PARTICIPANT,
     EARLY_FUSION_RESULT_KEY,
 )
+from src.classification.evaluation.fit_failures import fit_error
 from src.classification.evaluation.metrics import (
     aggregate_fold_metrics,
     compute_classification_metrics,
@@ -125,8 +126,8 @@ class ParticipantEarlyFusionEvaluator:
                 )
                 scores = model.predict_proba(self.dataset.X[test_idx])
                 best_params = dict(getattr(model, "best_params_", {}))
-            except Exception:
-                scores = np.full(len(test_idx), np.nan, dtype=float)
+            except Exception as exc:
+                raise fit_error(model_name, "outer evaluation fold", exc) from exc
 
             test_labels = participant_labels[test_idx]
             fold_metrics.append(compute_classification_metrics(test_labels, scores))

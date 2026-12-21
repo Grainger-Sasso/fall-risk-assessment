@@ -21,6 +21,8 @@ from test.fixtures.integration_cases import SkdhIntegrationTestCase
 class TestFeatureQualityReportIntegration(SkdhIntegrationTestCase):
     """Structured quality reports over real extracted Lab Walks features."""
 
+    fixture_datasets = ("lab_walks",)
+
     def test_quality_reports_summarize_extracted_lab_walks_features(self):
         fixtures = participant_fixtures("lab_walks", tier="primary")[:2]
         imu_ids = [imu_identifier(item.imu_id) for item in fixtures]

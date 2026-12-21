@@ -28,6 +28,8 @@ from test.gait_features.integration.unified_validation_report import (
 class TestUnifiedValidationReportIntegration(SkdhIntegrationTestCase):
     """Generate a unified HTML artifact covering quality reports and validation audits."""
 
+    fixture_datasets = ("lab_walks",)
+
     def test_unified_validation_report_for_lab_walks(self):
         fixtures = participant_fixtures("lab_walks", tier="primary")[:2]
         imu_ids = [imu_identifier(item.imu_id) for item in fixtures]

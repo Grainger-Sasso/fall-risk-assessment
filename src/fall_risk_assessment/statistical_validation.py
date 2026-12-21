@@ -37,6 +37,7 @@ from src.classification.evaluation.cross_validation import (
     iter_participant_folds,
     resolve_n_splits,
 )
+from src.classification.evaluation.fit_failures import fit_error, warn_fit_failure
 from src.classification.evaluation.metrics import (
     aggregate_fold_metrics,
     compute_classification_metrics,
@@ -121,7 +122,8 @@ def _family_inner_score(
         try:
             model.fit(X[train_idx], y[train_idx], groups=None)
             probs = model.predict_proba(X[val_idx])
-        except Exception:
+        except Exception as exc:
+            warn_fit_failure(family, "inner family-selection fold", exc)
             continue
         if len(np.unique(y[val_idx])) < 2:
             continue
@@ -180,8 +182,8 @@ def nested_family_selection_cv(
         try:
             model.fit(X[train_idx], labels[train_idx], groups=None)
             probs = model.predict_proba(X[test_idx])
-        except Exception:
-            probs = np.full(len(test_idx), np.nan, dtype=float)
+        except Exception as exc:
+            raise fit_error(best_family, "outer evaluation fold", exc) from exc
 
         fold_metrics.append(compute_classification_metrics(labels[test_idx], probs))
         oof_y.extend(labels[test_idx].tolist())

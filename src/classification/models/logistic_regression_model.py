@@ -1,11 +1,14 @@
 from typing import Dict
 
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
 from src.classification.models.base_classifier_model import BaseClassifierModel
 from src.classification.models.preprocessing import DegenerateSafeRobustScaler
+from src.classification.models.sklearn_compat import (
+    elastic_net_logistic_regression,
+    logistic_regularization_grid,
+)
 
 
 class LogisticRegressionElasticNetModel(BaseClassifierModel):
@@ -23,11 +26,9 @@ class LogisticRegressionElasticNetModel(BaseClassifierModel):
                 ("scaler", DegenerateSafeRobustScaler()),
                 (
                     "clf",
-                    LogisticRegression(
-                        penalty="elasticnet",
-                        solver="saga",
-                        l1_ratio=0.5,
+                    elastic_net_logistic_regression(
                         C=1.0,
+                        l1_ratio=0.5,
                         class_weight="balanced",
                         max_iter=max_iter,
                         random_state=self.random_state,
@@ -39,10 +40,10 @@ class LogisticRegressionElasticNetModel(BaseClassifierModel):
     def param_grid(self) -> Dict[str, list]:
         if self.fast_mode:
             return {
-                "clf__C": [0.1, 1.0, 10.0],
+                **logistic_regularization_grid([0.1, 1.0, 10.0]),
                 "clf__l1_ratio": [0.5],
             }
         return {
-            "clf__C": [0.01, 0.1, 1.0, 10.0],
+            **logistic_regularization_grid([0.01, 0.1, 1.0, 10.0]),
             "clf__l1_ratio": [0.1, 0.5, 0.9],
         }
